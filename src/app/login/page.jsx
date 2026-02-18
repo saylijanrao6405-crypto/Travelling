@@ -8,12 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Mail, Lock, AlertCircle } from 'lucide-react'
 
-/**
- * ✅ SINGLE SOURCE OF TRUTH FOR ADMIN
- * (No DB, no RLS, no Supabase issues)
- */
-const ADMIN_EMAIL = 'saylijanrao6405@gmail.com'
-
 export default function LoginPage() {
   const router = useRouter()
 
@@ -27,48 +21,60 @@ export default function LoginPage() {
     setError('')
     setLoading(true)
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    })
+    const { data, error: signInError } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password,
+      })
 
-    if (error) {
-      setError(error.message)
+    if (signInError) {
+      setError(signInError.message)
       setLoading(false)
       return
     }
 
     const user = data.user
-    const loggedInEmail = user?.email?.toLowerCase()
 
-    console.log('LOGGED IN EMAIL:', loggedInEmail)
-
-    // 🔥 ADMIN FIRST (HARD RULE)
-    if (loggedInEmail === ADMIN_EMAIL.toLowerCase()) {
+    if (!user) {
+      setError('Login failed.')
       setLoading(false)
-      router.replace('/admin')
       return
     }
 
-    // 👤 NORMAL USER
+    // ✅ EMAIL BASED ADMIN CHECK
+    if (user.email === 'saylijanrao6405@gmail.com') {
+      router.replace('/admin')
+    } else {
+      router.replace('/user-dashboard/dashboard')
+    }
+
     setLoading(false)
-    router.replace('/dashboard')
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 px-4">
-      <div className="w-full max-w-md bg-white p-8 rounded-xl shadow-lg border border-gray-200">
+    <div className="
+      min-h-screen flex items-center justify-center px-4
+      bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50
+      dark:bg-gradient-to-br dark:from-slate-900 dark:via-slate-950 dark:to-black
+      transition-colors duration-300
+    ">
+      <div className="
+        w-full max-w-md p-8 rounded-xl shadow-lg border
+        bg-white dark:bg-slate-900
+        border-gray-200 dark:border-slate-700
+        transition-colors duration-300
+      ">
 
         <h1 className="text-3xl font-bold text-center mb-2 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
           Welcome Back
         </h1>
 
-        <p className="text-center text-gray-600 mb-6">
+        <p className="text-center text-gray-600 dark:text-gray-300 mb-6">
           Login to your Travel Budget Planner account
         </p>
 
         {error && (
-          <div className="flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 p-3 rounded mb-4">
+          <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-700 text-red-700 dark:text-red-400 p-3 rounded mb-4">
             <AlertCircle className="w-4 h-4" />
             <span className="text-sm">{error}</span>
           </div>
@@ -76,7 +82,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div className="relative">
-            <Mail className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" />
+            <Mail className="absolute left-3 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <Input
               type="email"
               placeholder="Email"
@@ -88,7 +94,7 @@ export default function LoginPage() {
           </div>
 
           <div className="relative">
-            <Lock className="absolute left-3 top-3.5 w-4 h-4 text-gray-400" />
+            <Lock className="absolute left-3 top-3.5 w-4 h-4 text-gray-400 dark:text-gray-500" />
             <Input
               type="password"
               placeholder="Password"
@@ -102,15 +108,18 @@ export default function LoginPage() {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold"
+            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold hover:opacity-90 transition"
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </Button>
         </form>
 
-        <p className="text-center text-sm text-gray-600 mt-4">
+        <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-4">
           Don’t have an account?{' '}
-          <Link href="/signup" className="text-blue-600 font-medium hover:underline">
+          <Link
+            href="/signup"
+            className="text-blue-600 dark:text-blue-400 font-medium hover:underline"
+          >
             Sign up
           </Link>
         </p>

@@ -1,16 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function PreferencesSection({ preferences, onUpdate }) {
-  const [formData, setFormData] = useState(preferences);
+
+  // ✅ Safe default values (prevents null crash)
+  const [formData, setFormData] = useState({
+    currency: 'INR',
+    dateFormat: 'DD/MM/YYYY',
+    theme: 'light',
+    language: 'English',
+  });
+
   const [saved, setSaved] = useState(false);
+
+  // ✅ Sync when preferences loads from Supabase
+  useEffect(() => {
+    if (preferences) {
+      setFormData({
+        currency: preferences.currency || 'INR',
+        dateFormat: preferences.dateFormat || 'DD/MM/YYYY',
+        theme: preferences.theme || 'light',
+        language: preferences.language || 'English',
+      });
+    }
+  }, [preferences]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -28,14 +48,17 @@ export default function PreferencesSection({ preferences, onUpdate }) {
       <h2 className="text-xl font-bold text-gray-900 mb-6">Preferences</h2>
 
       <div className="space-y-6 max-w-2xl">
+
         {/* Currency */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Currency</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Currency
+          </label>
           <select
             name="currency"
             value={formData.currency}
             onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
           >
             <option value="USD">US Dollar (USD)</option>
             <option value="EUR">Euro (EUR)</option>
@@ -48,76 +71,82 @@ export default function PreferencesSection({ preferences, onUpdate }) {
             <option value="INR">Indian Rupee (INR)</option>
             <option value="MXN">Mexican Peso (MXN)</option>
           </select>
-          <p className="text-xs text-gray-500 mt-1">Select your preferred currency for displaying amounts</p>
         </div>
 
         {/* Date Format */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Date Format</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Date Format
+          </label>
           <select
             name="dateFormat"
             value={formData.dateFormat}
             onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
           >
             <option value="MM/DD/YYYY">MM/DD/YYYY</option>
             <option value="DD/MM/YYYY">DD/MM/YYYY</option>
             <option value="YYYY-MM-DD">YYYY-MM-DD</option>
             <option value="DD.MM.YYYY">DD.MM.YYYY</option>
           </select>
-          <p className="text-xs text-gray-500 mt-1">Choose how dates should be displayed throughout the app</p>
         </div>
 
         {/* Theme */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Theme</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Theme
+          </label>
           <select
             name="theme"
             value={formData.theme}
             onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
           >
             <option value="light">Light</option>
             <option value="dark">Dark</option>
             <option value="auto">Auto (System Default)</option>
           </select>
-          <p className="text-xs text-gray-500 mt-1">Select your preferred color theme</p>
         </div>
 
         {/* Language */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Language</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Language
+          </label>
           <select
             name="language"
             value={formData.language}
             onChange={handleChange}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
           >
             <option value="English">English</option>
-            <option value="Spanish">Español (Spanish)</option>
-            <option value="French">Français (French)</option>
-            <option value="German">Deutsch (German)</option>
-            <option value="Italian">Italiano (Italian)</option>
-            <option value="Portuguese">Português (Portuguese)</option>
-            <option value="Japanese">日本語 (Japanese)</option>
-            <option value="Chinese">中文 (Chinese)</option>
+            <option value="Spanish">Español</option>
+            <option value="French">Français</option>
+            <option value="German">Deutsch</option>
+            <option value="Italian">Italiano</option>
+            <option value="Portuguese">Português</option>
+            <option value="Japanese">日本語</option>
+            <option value="Chinese">中文</option>
           </select>
-          <p className="text-xs text-gray-500 mt-1">Choose your preferred language</p>
         </div>
 
         {/* Save Button */}
         <div className="pt-4">
           <Button
             onClick={handleSave}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-90 text-white px-4 py-2 rounded-lg"
           >
             <Save className="w-4 h-4" />
             Save Preferences
           </Button>
+
           {saved && (
-            <p className="text-green-600 text-sm mt-2">✓ Preferences saved successfully!</p>
+            <p className="text-green-600 text-sm mt-2">
+              ✓ Preferences saved successfully!
+            </p>
           )}
         </div>
+
       </div>
     </div>
   );
